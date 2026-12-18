@@ -1,0 +1,102 @@
+import { ArrowRight } from "lucide-react";
+import { home } from "@/data/content";
+import { buildMetadata } from "@/lib/seo";
+import { getBatches, getCategories, getCourses, getFeaturedCourses, getResults, getTeachers } from "@/lib/data";
+import { ButtonLink } from "@/components/ui/Button";
+import { Container, SectionHeading } from "@/components/ui/Container";
+import { Reveal } from "@/components/ui/Reveal";
+import { CourseCard } from "@/components/courses/CourseCard";
+import { BatchList } from "@/components/courses/BatchList";
+import { TeacherCard } from "@/components/people/Cards";
+import { Hero, Highlights } from "@/components/home/Hero";
+import { StoriesSlider } from "@/components/home/StoriesSlider";
+import { DemoCta, StatsStrip, VisitUs, WhyChooseUs } from "@/components/home/Sections";
+import { CallbackForm } from "@/components/forms/Forms";
+
+export const metadata = buildMetadata("home");
+
+export default async function HomePage() {
+  const [featured, courses, categories, batches, results, teachers] = await Promise.all([
+    getFeaturedCourses(), getCourses(), getCategories(), getBatches(), getResults(), getTeachers(),
+  ]);
+  const catLabel = Object.fromEntries(categories.map((c) => [c.id, c.label]));
+  const courseNames = Object.fromEntries(courses.map((c) => [c.slug, c.name]));
+  const courseOptions = courses.map((c) => ({ value: c.slug, label: c.name }));
+
+  return (
+    <>
+      <Hero batches={batches.map((b) => ({ course: courseNames[b.courseSlug], startDate: b.startDate }))} />
+      <Highlights />
+      <StatsStrip />
+
+      {/* Featured courses: grid on desktop, swipeable row on phones */}
+      <section className="py-16 sm:py-24">
+        <Container>
+          <Reveal>
+            <SectionHeading eyebrow={home.featured.eyebrow} heading={home.featured.heading} text={home.featured.text}
+              action={<ButtonLink href="/courses" variant="outline" className="max-sm:hidden">View All Courses<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>} />
+          </Reveal>
+          <ul className="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {featured.map((c, i) => (
+              <Reveal as="li" key={c.slug} delay={i * 80} className="w-[80%] shrink-0 snap-start sm:w-auto">
+                <CourseCard course={c} categoryLabel={catLabel[c.category]} />
+              </Reveal>
+            ))}
+          </ul>
+          <div className="mt-6 sm:hidden"><ButtonLink href="/courses" variant="outline" size="lg" className="w-full">View All Courses<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink></div>
+        </Container>
+      </section>
+
+      <WhyChooseUs />
+
+      <section className="py-16 sm:py-24">
+        <Container className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          <Reveal>
+            <SectionHeading eyebrow={home.batches.eyebrow} heading={home.batches.heading} text={home.batches.text} />
+            <ButtonLink href="/courses" variant="outline" className="mt-8">See all courses and timetables<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
+          </Reveal>
+          <Reveal delay={100}><BatchList batches={batches} courseNames={courseNames} limit={5} /></Reveal>
+        </Container>
+      </section>
+
+      <section className="overflow-hidden bg-lavender-50 py-16 sm:py-24">
+        <Container>
+          <Reveal>
+            <SectionHeading eyebrow={home.stories.eyebrow} heading={home.stories.heading}
+              action={<ButtonLink href="/results" variant="outline">All results<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>} />
+          </Reveal>
+          <Reveal delay={80} className="mt-10"><StoriesSlider results={results} courseNames={courseNames} /></Reveal>
+        </Container>
+      </section>
+
+      <section className="py-16 sm:py-24">
+        <Container>
+          <Reveal>
+            <SectionHeading eyebrow={home.teachers.eyebrow} heading={home.teachers.heading}
+              action={<ButtonLink href="/teachers" variant="outline">Meet all teachers<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>} />
+          </Reveal>
+          <ul className="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {teachers.slice(0, 4).map((t, i) => (
+              <Reveal as="li" key={t.slug} delay={i * 80} className="w-[80%] shrink-0 snap-start sm:w-auto">
+                <TeacherCard teacher={t} courses={courses} compact />
+              </Reveal>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      <DemoCta />
+      <VisitUs />
+
+      <section aria-labelledby="callback-title" className="bg-gold py-12 sm:py-14">
+        <Container className="grid items-center gap-6 lg:grid-cols-[0.7fr_1.6fr]">
+          <div>
+            <h2 id="callback-title" className="font-display text-3xl font-semibold text-ink">{home.enquiry.heading}</h2>
+            <p className="mt-2 text-ink/80">{home.enquiry.text}</p>
+          </div>
+          <CallbackForm courses={courseOptions} />
+        </Container>
+      </section>
+    </>
+  );
+}

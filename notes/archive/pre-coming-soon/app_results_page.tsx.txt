@@ -1,0 +1,46 @@
+import { Suspense } from "react";
+import { pages } from "@/data/content";
+import { site } from "@/data/site";
+import { buildMetadata } from "@/lib/seo";
+import { getCourses, getResults } from "@/lib/data";
+import { Container, PageHero } from "@/components/ui/Container";
+import { CountUp } from "@/components/ui/CountUp";
+import { Icon } from "@/components/ui/Icon";
+import { ResultCard } from "@/components/people/Cards";
+import { ResultsExplorer } from "@/components/people/ResultsExplorer";
+import { DemoCta } from "@/components/home/Sections";
+
+export const metadata = buildMetadata("results");
+
+export default async function ResultsPage() {
+  const [results, courses] = await Promise.all([getResults(), getCourses()]);
+  const courseList = courses.map(({ slug, name }) => ({ slug, name }));
+  const names = Object.fromEntries(courseList.map((c) => [c.slug, c.name]));
+  const highlight = site.stats.filter((s) => ["target", "users", "star"].includes(s.icon));
+  return (
+    <>
+      <PageHero eyebrow="Results" title="Real progress, real goals reached" text={pages.results.description}>
+        <ul className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-3">
+          {highlight.map((s) => (
+            <li key={s.label} className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold-ink"><Icon name={s.icon} /></span>
+              <span><span className="block text-xl font-bold text-ink"><CountUp value={s.value} suffix={s.suffix} decimals={s.decimals ?? 0} /></span><span className="text-xs text-muted">{s.label}</span></span>
+            </li>
+          ))}
+        </ul>
+      </PageHero>
+      <section className="py-12 sm:py-16">
+        <Container>
+          <Suspense fallback={
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {results.map((r) => <li key={r.id}><ResultCard result={r} courseName={names[r.courseSlug] ?? ""} /></li>)}
+            </ul>
+          }>
+            <ResultsExplorer results={results} courses={courseList} />
+          </Suspense>
+        </Container>
+      </section>
+      <DemoCta />
+    </>
+  );
+}

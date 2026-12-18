@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/* Brand tokens from the academy logo (see CLAUDE.md → Design). Contrast checked for WCAG AA. */
+@theme {
+  --color-ink: #1b1f3b; /* navy body text, 16:1 on white */
+  --color-muted: #5b5f7a; /* secondary text, 6.2:1 on white */
+  --color-line: #e4e1f5;
+  --color-lavender: #eae6fd; /* logo background */
+  --color-lavender-50: #f6f4fe; /* section tint */
+  --color-brand: #5558d0; /* buttons (white text 5.7:1) */
+  --color-brand-hover: #4346b8;
+  --color-brand-deep: #3b3eab; /* headings */
+  --color-brand-light: #7274e0; /* logo indigo, decorative only */
+  /* Accent: muted bronze (no bright yellow). Thin rules, small icons and labels only, never big fills. */
+  --color-gold: #b8916a; /* rules, icons on dark (5.3:1 on night) */
+  --color-gold-soft: #f4eee7; /* warm cream tint */
+  --color-gold-ink: #8b6440; /* accent text on white 5.3:1 */
+  --color-gold-deep: #8b6440;
+  --color-night: #1e2150; /* dark stats strip, footer */
+  --color-danger: #b42318;
+  --color-success: #1d7a4f;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), Georgia, serif;
+  --font-brand: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-pop-in: pop-in 0.25s ease-out both;
+  --animate-slide-up: slide-up 0.3s ease-out both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+}
+
+/* Clear keyboard focus ring everywhere (mouse clicks don't show it) */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Scroll reveal (see components/ui/Reveal.tsx). Content stays visible without JS. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Keep fixed bottom nav from covering content on phones */
+@media (max-width: 767px) {
+  body { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+}
+
+.leaflet-container { font-family: inherit; z-index: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .js .reveal { opacity: 1; transform: none; }
+}

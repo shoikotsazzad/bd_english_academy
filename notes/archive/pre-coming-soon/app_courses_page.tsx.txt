@@ -1,0 +1,26 @@
+import { Suspense } from "react";
+import { pages } from "@/data/content";
+import { buildMetadata } from "@/lib/seo";
+import { getCategories, getCourses } from "@/lib/data";
+import { Container, PageHero } from "@/components/ui/Container";
+import { CoursesExplorer, CoursesFallback } from "@/components/courses/CoursesExplorer";
+import { DemoCta } from "@/components/home/Sections";
+
+export const metadata = buildMetadata("courses");
+
+export default async function CoursesPage() {
+  const [courses, categories] = await Promise.all([getCourses(), getCategories()]);
+  return (
+    <>
+      <PageHero eyebrow="Our courses" title="English courses for every goal" text={pages.courses.description} />
+      <section className="py-10 sm:py-14">
+        <Container>
+          <Suspense fallback={<CoursesFallback courses={courses} categories={categories} />}>
+            <CoursesExplorer courses={courses} categories={categories} />
+          </Suspense>
+        </Container>
+      </section>
+      <DemoCta />
+    </>
+  );
+}

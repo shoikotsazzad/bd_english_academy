@@ -1,0 +1,206 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight, CalendarCheck, CalendarDays, Check, ChevronRight, Clock, Signal, Users, Wallet } from "lucide-react";
+import { buildMetadata } from "@/lib/seo";
+import { fee } from "@/lib/format";
+import { getBatches, getCategories, getCourse, getCourses, getRelatedCourses, getTeacher } from "@/lib/data";
+import { ButtonLink } from "@/components/ui/Button";
+import { Container, Eyebrow } from "@/components/ui/Container";
+import { Accordion } from "@/components/ui/Accordion";
+import { CourseArt } from "@/components/ui/CourseArt";
+import { Reveal } from "@/components/ui/Reveal";
+import { CourseCard } from "@/components/courses/CourseCard";
+import { BatchList } from "@/components/courses/BatchList";
+import { TeacherCard } from "@/components/people/Cards";
+import { EnrolButton } from "@/components/forms/Enrol";
+import { CourseJsonLd } from "@/components/site/JsonLd";
+
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  return (await getCourses()).map((c) => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/courses/[slug]">) {
+  const course = await getCourse((await params).slug);
+  if (!course) return {};
+  return buildMetadata(null, {
+    title: `${course.name} Course in Mirpur 10, Dhaka`,
+    description: `${course.summary} ${course.duration}, ${course.levelLabel}. Course fee ${fee(course.fee)}. Book a free demo class.`,
+    path: `/courses/${course.slug}`,
+  });
+}
+
+function H2({ children }: { children: React.ReactNode }) {
+  return <h2 className="font-display text-2xl font-semibold text-brand-deep sm:text-3xl">{children}</h2>;
+}
+
+export default async function CoursePage({ params }: PageProps<"/courses/[slug]">) {
+  const course = await getCourse((await params).slug);
+  if (!course) notFound();
+  const [teacher, batches, related, categories, courses] = await Promise.all([
+    getTeacher(course.teacherSlug), getBatches(course.slug), getRelatedCourses(course), getCategories(), getCourses(),
+  ]);
+  const catLabel = Object.fromEntries(categories.map((c) => [c.id, c.label]));
+  const facts = [
+    { Icon: Signal, label: "Level", value: course.levelLabel },
+    { Icon: CalendarDays, label: "Duration", value: course.duration },
+    { Icon: Clock, label: "Class days", value: course.classDays },
+    { Icon: Users, label: "Batch size", value: `Max ${course.batchSize} students` },
+    { Icon: Wallet, label: "Course fee", value: fee(course.fee) },
+  ];
+  const sections = [
+    { id: "overview", label: "Overview" }, { id: "syllabus", label: "Syllabus" }, { id: "batches", label: "Batches" },
+    { id: "instructor", label: "Instructor" }, { id: "faq", label: "FAQ" },
+  ];
+
+  return (
+    <>
+      <CourseJsonLd course={course} />
+      <section className="relative overflow-hidden bg-lavender-50">
+        <div aria-hidden className="absolute -top-24 -right-24 h-72 w-72 rounded-full border-[18px] border-gold/25" />
+        <Container className="relative grid gap-8 py-8 sm:py-12 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:py-14">
+          <div>
+            <nav aria-label="Breadcrumb">
+              <ol className="flex flex-wrap items-center gap-1 text-sm text-muted">
+                <li><Link href="/" className="inline-flex min-h-10 items-center hover:text-brand">Home</Link></li>
+                <li aria-hidden><ChevronRight className="h-4 w-4" /></li>
+                <li><Link href="/courses" className="inline-flex min-h-10 items-center hover:text-brand">Courses</Link></li>
+                <li aria-hidden><ChevronRight className="h-4 w-4" /></li>
+                <li aria-current="page" className="font-medium text-ink">{course.name}</li>
+              </ol>
+            </nav>
+            <p className="mt-3 inline-flex rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-deep ring-1 ring-line">{catLabel[course.category]}</p>
+            <h1 className="mt-3 font-display text-4xl leading-tight font-semibold tracking-tight text-brand-deep sm:text-5xl">{course.name}</h1>
+            <p className="mt-4 max-w-xl text-lg text-muted">{course.summary}</p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <EnrolButton courseSlug={course.slug} label="Enrol Now" />
+              <ButtonLink href={`/demo-class?course=${course.slug}`} variant="outline" size="lg"><CalendarCheck className="h-4 w-4" aria-hidden />Book a Free Demo</ButtonLink>
+            </div>
+          </div>
+          <CourseArt course={course} priority className="aspect-[16/10] rounded-[2rem] shadow-xl shadow-brand/15" sizes="(min-width: 1024px) 40vw, 100vw" />
+        </Container>
+      </section>
+
+      {/* Key facts */}
+      <Container className="relative z-10 -mt-px lg:-mt-6">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-line shadow-[0_24px_60px_-34px_rgba(27,31,59,0.4)] ring-1 ring-line sm:grid-cols-3 lg:grid-cols-5">
+          {facts.map(({ Icon, label, value }, i) => (
+            <div key={label} className={`flex items-center gap-3 bg-white p-4 sm:p-5 ${i === facts.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}>
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${i % 2 ? "bg-gold-soft text-gold-ink" : "bg-lavender text-brand-deep"}`}><Icon className="h-5 w-5" aria-hidden /></span>
+              <div><dt className="text-xs text-muted">{label}</dt><dd className="font-semibold text-ink">{value}</dd></div>
+            </div>
+          ))}
+        </dl>
+      </Container>
+
+      {/* In-page navigation */}
+      <nav aria-label="On this page" className="sticky top-16 z-20 mt-8 border-y border-line bg-white/95 backdrop-blur sm:top-20">
+        <Container>
+          <ul className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            {sections.map((s) => (
+              <li key={s.id}><a href={`#${s.id}`} className="flex min-h-12 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap text-muted hover:text-brand-deep">{s.label}</a></li>
+            ))}
+          </ul>
+        </Container>
+      </nav>
+
+      <Container className="grid gap-12 py-12 lg:grid-cols-[1fr_340px] lg:gap-14">
+        <div className="min-w-0 space-y-14">
+          <section id="overview" className="scroll-mt-40">
+            <Reveal>
+              <H2>Course overview</H2>
+              <p className="mt-4 text-lg leading-relaxed text-ink/85">{course.overview}</p>
+              <div className="mt-8 grid gap-8 md:grid-cols-2">
+                <div className="rounded-3xl bg-lavender-50 p-6">
+                  <h3 className="text-lg font-semibold text-ink">What you will learn</h3>
+                  <ul className="mt-4 space-y-3">
+                    {course.learn.map((l) => (
+                      <li key={l} className="flex gap-3 text-ink/85"><span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white"><Check className="h-3.5 w-3.5" aria-hidden /></span>{l}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-3xl bg-gold-soft/60 p-6">
+                  <h3 className="text-lg font-semibold text-ink">Who this course is for</h3>
+                  <ul className="mt-4 space-y-3">
+                    {course.forWho.map((l) => (
+                      <li key={l} className="flex gap-3 text-ink/85"><span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold text-ink"><Users className="h-3.5 w-3.5" aria-hidden /></span>{l}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </Reveal>
+          </section>
+
+          <section id="syllabus" className="scroll-mt-40">
+            <Reveal>
+              <H2>Syllabus</H2>
+              <p className="mt-2 text-muted">{course.duration} · {course.schedule}</p>
+              <div className="mt-6">
+                <Accordion numbered defaultOpen={0} items={course.syllabus.map((m) => ({
+                  title: m.title,
+                  body: <ul className="grid gap-2 sm:grid-cols-2">{m.topics.map((t) => <li key={t} className="flex gap-2"><span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />{t}</li>)}</ul>,
+                }))} />
+              </div>
+            </Reveal>
+          </section>
+
+          <section id="batches" className="scroll-mt-40">
+            <Reveal>
+              <H2>Batch timetable</H2>
+              <p className="mt-2 text-muted">Seats are limited to {course.batchSize} students per batch.</p>
+              <div className="mt-6"><BatchList batches={batches} courseNames={{ [course.slug]: course.name }} showCourse={false} /></div>
+            </Reveal>
+          </section>
+
+          {teacher && (
+            <section id="instructor" className="scroll-mt-40">
+              <Reveal>
+                <H2>Your instructor</H2>
+                <div className="mt-6 max-w-xl"><TeacherCard teacher={teacher} courses={courses} /></div>
+              </Reveal>
+            </section>
+          )}
+
+          <section id="faq" className="scroll-mt-40">
+            <Reveal>
+              <H2>Frequently asked questions</H2>
+              <div className="mt-6"><Accordion items={course.faqs.map((f) => ({ title: f.q, body: <p>{f.a}</p> }))} /></div>
+              <p className="mt-4 text-sm text-muted">More questions? See the <Link href="/faq" className="font-semibold text-brand underline-offset-4 hover:underline">general FAQ</Link> or <Link href="/contact" className="font-semibold text-brand underline-offset-4 hover:underline">contact us</Link>.</p>
+            </Reveal>
+          </section>
+        </div>
+
+        {/* Sticky enrol card */}
+        <aside className="lg:sticky lg:top-40 lg:self-start">
+          <div className="rounded-3xl bg-night p-6 text-white shadow-xl shadow-night/20">
+            <Eyebrow light>Course fee</Eyebrow>
+            <p className="mt-2 font-display text-4xl font-semibold">{fee(course.fee)}</p>
+            <p className="mt-1 text-sm text-white/75">{course.duration} · {course.levelLabel}</p>
+            <ul className="mt-5 space-y-2 border-t border-white/10 pt-5 text-sm text-white/85">
+              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-gold" aria-hidden />Max {course.batchSize} students per batch</li>
+              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-gold" aria-hidden />Practice materials included</li>
+              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-gold" aria-hidden />Certificate on completion</li>
+            </ul>
+            <div className="mt-6 grid gap-3">
+              <EnrolButton courseSlug={course.slug} label="Enrol Now" variant="gold" className="w-full" />
+              <ButtonLink href={`/demo-class?course=${course.slug}`} variant="white" size="lg" className="w-full">Try a Free Demo Class</ButtonLink>
+            </div>
+          </div>
+        </aside>
+      </Container>
+
+      <section className="bg-lavender-50 py-14 sm:py-20">
+        <Container>
+          <div className="flex items-end justify-between gap-4">
+            <div><Eyebrow>Keep exploring</Eyebrow><h2 className="mt-2 font-display text-3xl font-semibold text-brand-deep">Related courses</h2></div>
+            <ButtonLink href="/courses" variant="outline" className="max-sm:hidden">All courses<ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
+          </div>
+          <ul className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+            {related.map((c) => <li key={c.slug} className="w-[80%] shrink-0 snap-start sm:w-auto"><CourseCard course={c} categoryLabel={catLabel[c.category]} /></li>)}
+          </ul>
+        </Container>
+      </section>
+    </>
+  );
+}

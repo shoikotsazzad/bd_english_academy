@@ -1,0 +1,28 @@
+import { pages } from "@/data/content";
+import { buildMetadata } from "@/lib/seo";
+import { getCourses, getTeachers } from "@/lib/data";
+import { Container, PageHero } from "@/components/ui/Container";
+import { Reveal } from "@/components/ui/Reveal";
+import { TeacherCard } from "@/components/people/Cards";
+import { DemoCta } from "@/components/home/Sections";
+
+export const metadata = buildMetadata("teachers");
+
+export default async function TeachersPage() {
+  const [teachers, courses] = await Promise.all([getTeachers(), getCourses()]);
+  return (
+    <>
+      <PageHero eyebrow="Our teachers" title="Teachers who help you speak with confidence" text={pages.teachers.description} />
+      <section className="py-12 sm:py-16">
+        <Container>
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {teachers.map((t, i) => (
+              <Reveal as="li" key={t.slug} delay={(i % 4) * 80}><TeacherCard teacher={t} courses={courses} /></Reveal>
+            ))}
+          </ul>
+        </Container>
+      </section>
+      <DemoCta />
+    </>
+  );
+}

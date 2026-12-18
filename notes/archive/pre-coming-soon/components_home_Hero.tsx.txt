@@ -1,0 +1,105 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, CalendarCheck, Star } from "lucide-react";
+import { NextBatchCard } from "@/components/courses/NextBatch";
+import { home } from "@/data/content";
+import { site } from "@/data/site";
+import { buttonClass } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { Icon } from "@/components/ui/Icon";
+
+const h = home.hero;
+
+export function Hero({ batches }: { batches: { course: string; startDate: string }[] }) {
+  const rating = site.stats.find((s) => s.icon === "star");
+  const students = site.stats.find((s) => s.icon === "users");
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-b from-lavender-50 to-white">
+      <div aria-hidden className="absolute top-0 right-0 hidden h-full w-[46%] rounded-bl-[4rem] bg-lavender lg:block" />
+      <Container className="relative grid items-center gap-10 pt-8 pb-28 sm:pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pt-16 lg:pb-36">
+        <div className="animate-slide-up">
+          <span className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-3.5 py-1.5 text-sm font-semibold text-gold-ink ring-1 ring-gold/40">
+            <span className="relative flex h-2 w-2" aria-hidden>
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-70 motion-reduce:hidden" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-gold" />
+            </span>
+            {h.badge}
+          </span>
+          <p className="mt-5 text-xs font-semibold tracking-[0.14em] text-brand uppercase">{h.eyebrow}</p>
+          <h1 className="mt-3 font-display text-[2.6rem] leading-[1.05] font-semibold tracking-tight text-brand-deep sm:text-6xl lg:text-[4.1rem]">
+            {h.headline}
+            <span className="block text-gold-deep">{h.headlineAccent}</span>
+          </h1>
+          <span aria-hidden className="mt-6 block h-0.5 w-14 rounded-full bg-gold" />
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{h.text}</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href={h.primary.href} className={buttonClass("primary", "lg")}>{h.primary.label}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            <Link href={h.secondary.href} className={buttonClass("outline", "lg")}><CalendarCheck className="h-4 w-4" aria-hidden />{h.secondary.label}</Link>
+          </div>
+          {students && (
+            <div className="mt-8 flex items-center gap-3">
+              <div className="flex -space-x-2" aria-hidden>
+                {["bg-brand", "bg-gold", "bg-brand-light", "bg-night"].map((c, i) => (
+                  <span key={c} className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold text-white ring-2 ring-white ${c}`}>{["S", "A", "M", "R"][i]}</span>
+                ))}
+              </div>
+              <p className="text-sm text-muted">Join <span className="font-semibold text-ink">{students.value.toLocaleString("en-US")}{students.suffix}</span> students<br className="hidden sm:block" /> trained in Mirpur 10</p>
+            </div>
+          )}
+        </div>
+
+        {/* Visual: photo if provided, otherwise an on-brand illustration of a class */}
+        <div className="relative mx-auto w-full max-w-lg animate-pop-in lg:max-w-none" style={{ animationDelay: "120ms" }}>
+          <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand to-brand-light shadow-2xl shadow-brand/25">
+            {h.image ? (
+              <Image src={h.image} alt="Students in class at Bangladesh English Academy" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+            ) : (
+              <div aria-hidden className="absolute inset-0">
+                <span className="absolute -top-16 -right-16 h-72 w-72 rounded-full border-[10px] border-gold/80" />
+                <span className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-white/10" />
+                <Image src={site.logoMark} alt="" width={256} height={256} priority className="absolute right-6 bottom-4 h-40 w-40 opacity-25 brightness-0 invert sm:h-52 sm:w-52" />
+                <div className="absolute top-[14%] left-[8%] max-w-[62%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-sm font-medium text-ink shadow-lg sm:text-base">
+                  How do I describe a chart in Task 1?
+                </div>
+                <div className="absolute top-[36%] right-[8%] max-w-[60%] rounded-2xl rounded-tr-sm bg-gold px-4 py-3 text-sm font-semibold text-ink shadow-lg sm:text-base">
+                  Start with the overview. Let’s practise!
+                </div>
+                <div className="absolute bottom-[12%] left-[8%] flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-lg">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lavender text-brand-deep"><Icon name="test" /></span>
+                  <span className="text-sm"><span className="block font-semibold text-ink">Weekly mock test</span><span className="text-muted">Listening · Reading · Writing</span></span>
+                </div>
+              </div>
+            )}
+          </div>
+          {/* Floating cards (like the reference's ranking badge) */}
+          {rating && (
+            <div className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-line sm:-left-6">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-soft text-gold-ink"><Star className="h-5 w-5 fill-current" aria-hidden /></span>
+              <span><span className="block text-xl font-bold text-ink">{rating.value}{rating.suffix}</span><span className="text-xs text-muted">{rating.label}</span></span>
+            </div>
+          )}
+          <NextBatchCard batches={batches} />
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+/** Four highlight boxes overlapping the bottom of the hero. */
+export function Highlights() {
+  return (
+    <Container className="relative z-10 -mt-16 lg:-mt-20">
+      <ul className="grid gap-px overflow-hidden rounded-3xl bg-line shadow-[0_24px_60px_-30px_rgba(27,31,59,0.35)] ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
+        {home.highlights.map((it, i) => (
+          <li key={it.title} className="flex items-start gap-4 bg-white p-5 sm:p-6">
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${i % 2 ? "bg-gold text-ink" : "bg-brand text-white"}`}><Icon name={it.icon} /></span>
+            <span>
+              <span className="block font-semibold text-ink">{it.title}</span>
+              <span className="mt-0.5 block text-sm text-muted">{it.text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Container>
+  );
+}

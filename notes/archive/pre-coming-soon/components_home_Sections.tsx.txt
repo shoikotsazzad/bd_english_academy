@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { ArrowRight, CalendarCheck, Clock, MapPin, Navigation, Phone } from "lucide-react";
+import { home } from "@/data/content";
+import { site } from "@/data/site";
+import { telLink } from "@/lib/format";
+import { buttonClass, ButtonLink } from "@/components/ui/Button";
+import { Container, SectionHeading } from "@/components/ui/Container";
+import { CountUp } from "@/components/ui/CountUp";
+import { Icon } from "@/components/ui/Icon";
+import { Reveal } from "@/components/ui/Reveal";
+import { MapView } from "@/components/map/MapView";
+
+/** Dark statistics strip with animated counters. */
+export function StatsStrip() {
+  return (
+    <section aria-label="Academy in numbers" className="mt-16 bg-night text-white sm:mt-20">
+      <Container>
+        <ul className="grid grid-cols-2 divide-white/10 py-8 sm:py-10 lg:grid-cols-5 lg:divide-x">
+          {site.stats.map((s, i) => (
+            <li key={s.label} className={`flex items-center gap-4 px-2 py-4 lg:justify-center lg:px-4 ${i === site.stats.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-gold"><Icon name={s.icon} className="h-6 w-6" /></span>
+              <span>
+                <span className="block font-display text-3xl font-semibold sm:text-4xl"><CountUp value={s.value} suffix={s.suffix} decimals={s.decimals ?? 0} /></span>
+                <span className="mt-1 block text-xs leading-snug text-white/75 sm:text-sm">{s.label}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
+  );
+}
+
+export function WhyChooseUs() {
+  const w = home.why;
+  return (
+    <section className="bg-lavender-50 py-16 sm:py-24">
+      <Container>
+        <Reveal><SectionHeading eyebrow={w.eyebrow} heading={w.heading} align="center" /></Reveal>
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {w.items.map((it, i) => (
+            <Reveal as="li" key={it.title} delay={(i % 3) * 80}
+              className="group rounded-3xl bg-white p-6 ring-1 ring-line transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-28px_rgba(59,62,171,0.5)] motion-reduce:hover:translate-y-0">
+              <span className={`flex h-12 w-12 items-center justify-center rounded-2xl transition ${i % 2 ? "bg-gold-soft text-gold-ink" : "bg-lavender text-brand-deep"} group-hover:bg-brand group-hover:text-white`}>
+                <Icon name={it.icon} className="h-6 w-6" />
+              </span>
+              <h3 className="mt-5 text-lg font-semibold text-ink">{it.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{it.text}</p>
+            </Reveal>
+          ))}
+        </ul>
+      </Container>
+    </section>
+  );
+}
+
+export function DemoCta() {
+  const d = home.demo;
+  return (
+    <section className="py-16 sm:py-20">
+      <Container>
+        <Reveal className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-deep to-brand px-6 py-12 text-white sm:px-12 sm:py-14">
+          <span aria-hidden className="absolute -top-20 -right-10 h-64 w-64 rounded-full border-[12px] border-gold/70" />
+          <span aria-hidden className="absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/10" />
+          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold"><CalendarCheck className="h-4 w-4 text-gold" aria-hidden />Free · No obligation</p>
+              <h2 className="mt-4 font-display text-3xl leading-tight font-semibold text-balance sm:text-4xl">{d.heading}</h2>
+              <p className="mt-3 text-lg text-white/85">{d.text}</p>
+            </div>
+            <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col">
+              <Link href="/demo-class" className={buttonClass("gold", "lg", "whitespace-nowrap")}>{d.button}<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+              <a href={telLink()} className={buttonClass("white", "lg", "whitespace-nowrap")}><Phone className="h-4 w-4" aria-hidden />{site.phoneDisplay}</a>
+            </div>
+          </div>
+        </Reveal>
+      </Container>
+    </section>
+  );
+}
+
+export function VisitUs() {
+  const v = home.visit;
+  return (
+    <section className="bg-lavender-50 py-16 sm:py-24">
+      <Container className="grid items-stretch gap-8 lg:grid-cols-[1fr_1.15fr]">
+        <Reveal className="flex flex-col">
+          <SectionHeading eyebrow={v.eyebrow} heading={v.heading} text={v.text} />
+          <ul className="mt-8 space-y-4">
+            <li className="flex gap-4 rounded-2xl bg-white p-4 ring-1 ring-line">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-lavender text-brand-deep"><MapPin className="h-5 w-5" aria-hidden /></span>
+              <span><span className="block font-semibold text-ink">Address</span><span className="text-sm text-muted">{site.address.full}</span></span>
+            </li>
+            <li className="flex gap-4 rounded-2xl bg-white p-4 ring-1 ring-line">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold-ink"><Clock className="h-5 w-5" aria-hidden /></span>
+              <span className="flex-1">
+                <span className="block font-semibold text-ink">Office hours</span>
+                {site.hoursList.map((h) => (
+                  <span key={h.label} className="flex justify-between gap-4 text-sm text-muted"><span>{h.label}</span><span className="font-medium text-ink">{h.value}</span></span>
+                ))}
+              </span>
+            </li>
+          </ul>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <ButtonLink href={site.directionsUrl} size="lg"><Navigation className="h-4 w-4" aria-hidden />Get Directions</ButtonLink>
+            <ButtonLink href="/contact" variant="outline" size="lg">Contact details</ButtonLink>
+          </div>
+        </Reveal>
+        <Reveal delay={100} className="min-h-[320px]">
+          <MapView lat={site.geo.lat} lng={site.geo.lng} label={site.name} className="h-full min-h-[320px]" />
+        </Reveal>
+      </Container>
+    </section>
+  );
+}
