@@ -40,6 +40,15 @@
   to { opacity: 1; transform: none; }
 }
 
+/* Page width (max-w-7xl in Container, Header, Footer): 1280px by default,
+   wider on big monitors so there is less empty space at the sides. */
+@media (min-width: 1536px) {
+  :root { --container-7xl: 88rem; } /* 1408px */
+}
+@media (min-width: 1760px) {
+  :root { --container-7xl: 100rem; } /* 1600px */
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
@@ -73,7 +82,7 @@ body {
 
 /* Keep fixed bottom nav from covering content on phones */
 @media (max-width: 767px) {
-  body { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 }
 
 .leaflet-container { font-family: inherit; z-index: 0; }

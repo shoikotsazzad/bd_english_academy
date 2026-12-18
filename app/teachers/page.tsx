@@ -9,7 +9,7 @@ export default function TeachersPage() {
   return (
     <>
       <PageHero eyebrow="Our teachers" title="Meet our teachers" text={pages.teachers.description} />
-      <section className="py-10 sm:py-16">
+      <section className="py-6 sm:py-16">
         <Container><ComingSoon {...comingSoon.teachers} message="Hello, I would like to know about your teachers." /></Container>
       </section>
     </>

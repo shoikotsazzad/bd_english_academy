@@ -23,23 +23,23 @@ export default async function DemoPage() {
   return (
     <>
       <PageHero eyebrow="Free demo class" title="Try a class before you decide" text={pages.demo.description} />
-      <section className="py-12 sm:py-16">
-        <Container className="grid gap-10 lg:grid-cols-[0.9fr_1.3fr] lg:gap-14">
+      <section className="py-6 sm:py-16">
+        <Container className="grid gap-7 sm:gap-10 lg:grid-cols-[0.9fr_1.3fr] lg:gap-14">
           <div>
-            <h2 className="font-display text-2xl font-semibold text-brand-deep sm:text-3xl">How it works</h2>
-            <ol className="mt-6 space-y-4">
+            <h2 className="font-display text-xl font-semibold text-brand-deep sm:text-3xl">How it works</h2>
+            <ol className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:block sm:space-y-4">
               {STEPS.map(({ Icon, title, text }, i) => (
-                <li key={title} className="flex gap-4 rounded-2xl bg-white p-4 ring-1 ring-line">
-                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lavender text-brand-deep">
+                <li key={title} className="flex flex-col gap-2 rounded-2xl bg-white p-3 ring-1 ring-line sm:flex-row sm:gap-4 sm:p-4">
+                  <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lavender sm:h-12 sm:w-12 sm:rounded-2xl text-brand-deep">
                     <Icon className="h-5 w-5" aria-hidden />
                     <span className="absolute -top-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">{i + 1}</span>
                   </span>
-                  <span><span className="block font-semibold text-ink">{title}</span><span className="text-sm text-muted">{text}</span></span>
+                  <span><span className="block text-[13px] leading-tight font-semibold text-ink sm:text-base">{title}</span><span className="mt-0.5 block text-xs text-muted sm:text-sm">{text}</span></span>
                 </li>
               ))}
             </ol>
-            <div className="mt-6 rounded-3xl bg-night p-6 text-white">
-              <p className="flex items-center gap-2 font-semibold"><Clock className="h-5 w-5 text-gold" aria-hidden />Demo classes run during office hours</p>
+            <div className="mt-4 rounded-2xl bg-night p-4 text-white sm:mt-6 sm:rounded-3xl sm:p-6">
+              <p className="flex items-center gap-2 text-sm font-semibold sm:text-base"><Clock className="h-5 w-5 text-gold" aria-hidden />Demo classes run during office hours</p>
               <ul className="mt-3 space-y-1 text-sm text-white/80">
                 {site.hoursList.map((h) => <li key={h.label} className="flex justify-between gap-4"><span>{h.label}</span><span>{h.value}</span></li>)}
               </ul>
@@ -50,9 +50,9 @@ export default async function DemoPage() {
               </div>
             </div>
           </div>
-          <div id="book" className="order-first scroll-mt-28 rounded-[2rem] lg:order-none bg-white p-5 shadow-[0_30px_70px_-40px_rgba(59,62,171,0.55)] ring-1 ring-line sm:p-8">
-            <h2 className="font-display text-2xl font-semibold text-brand-deep sm:text-3xl">Book your free demo class</h2>
-            <p className="mt-2 mb-6 text-sm text-muted">Fields marked <span className="text-danger">*</span> are required.</p>
+          <div id="book" className="order-first scroll-mt-28 rounded-[1.5rem] bg-white p-4 shadow sm:rounded-[2rem] lg:order-none-[0_30px_70px_-40px_rgba(59,62,171,0.55)] ring-1 ring-line sm:p-8">
+            <h2 className="font-display text-xl font-semibold text-brand-deep sm:text-3xl">Book your free demo class</h2>
+            <p className="mt-1 mb-4 text-xs text-muted sm:mt-2 sm:mb-6 sm:text-sm">Fields marked <span className="text-danger">*</span> are required.</p>
             <Suspense fallback={<DemoForm courses={courses} />}>
               <DemoFormFromUrl courses={courses} />
             </Suspense>

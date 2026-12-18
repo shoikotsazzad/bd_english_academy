@@ -65,7 +65,7 @@ export function Header() {
       </div>
 
       <header className={`sticky top-0 z-40 border-b bg-white/95 backdrop-blur transition-shadow ${scrolled ? "border-line shadow-[0_6px_24px_-12px_rgba(27,31,59,0.25)]" : "border-transparent"}`}>
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:px-8">
           <Logo />
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center gap-1">
@@ -99,7 +99,7 @@ export function Header() {
       {/* Full-screen mobile menu */}
       {open && (
         <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex animate-fade-in flex-col overflow-y-auto bg-white lg:hidden">
-          <div className="flex h-16 items-center justify-between px-4 sm:h-20 sm:px-6">
+          <div className="flex h-14 items-center justify-between px-4 sm:h-20 sm:px-6">
             <Logo />
             <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-11 w-11 items-center justify-center rounded-full bg-lavender-50 text-brand-deep ring-1 ring-line">
               <X className="h-5 w-5" aria-hidden />
@@ -111,7 +111,7 @@ export function Header() {
                 const active = isActive(path, n.href);
                 return (
                   <li key={n.href} className="animate-slide-up" style={{ animationDelay: `${i * 35}ms` }}>
-                    <Link href={n.href} aria-current={active ? "page" : undefined} className={`flex min-h-14 items-center justify-between font-display text-2xl font-semibold ${active ? "text-brand" : "text-ink"}`}>
+                    <Link href={n.href} aria-current={active ? "page" : undefined} className={`flex min-h-12 items-center justify-between font-display text-xl font-semibold sm:min-h-14 sm:text-2xl ${active ? "text-brand" : "text-ink"}`}>
                       {n.label}
                       <ArrowRight className={`h-5 w-5 ${active ? "text-gold" : "text-line"}`} aria-hidden />
                     </Link>

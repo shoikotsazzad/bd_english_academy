@@ -31,12 +31,12 @@ export function CourseArt({ course, className = "", sizes = "(min-width: 1024px)
       <span className="absolute -top-10 -right-8 h-40 w-40 rounded-full border-[6px] border-white/40" />
       <span className={`absolute -bottom-12 -left-10 h-36 w-36 rounded-full ${dark ? "bg-white/10" : "bg-white/50"}`} />
       {/* open book */}
-      <svg viewBox="0 0 120 40" className={`absolute right-4 bottom-4 ${compact ? "hidden" : "w-24"} ${dark ? "text-white/30" : "text-brand/25"}`} fill="currentColor">
+      <svg viewBox="0 0 120 40" className={`absolute right-3 bottom-3 ${compact ? "hidden" : "w-14 sm:right-4 sm:bottom-4 sm:w-24"} ${dark ? "text-white/30" : "text-brand/25"}`} fill="currentColor">
         <path d="M60 38C45 28 25 26 2 30V8c23-4 43-2 58 8 15-10 35-12 58-8v22c-23-4-43-2-58 8Z" />
       </svg>
-      <div className={`absolute inset-0 flex flex-col justify-center ${compact ? "px-3" : "px-6"}`}>
-        <span className={`font-display font-semibold tracking-tight ${compact ? "text-2xl" : "text-4xl sm:text-5xl"} ${a.fg}`}>{a.word}</span>
-        {!compact && <span className={`mt-2 w-fit rounded-full px-3 py-1 text-xs font-semibold bg-white text-brand-deep shadow-sm`}>{chip ?? a.chip}</span>}
+      <div className={`absolute inset-0 flex flex-col justify-center ${compact ? "px-3" : "px-3.5 sm:px-6"}`}>
+        <span className={`font-display font-semibold tracking-tight ${compact ? "text-2xl" : "text-[1.7rem] sm:text-5xl"} ${a.fg}`}>{a.word}</span>
+        {!compact && <span className={`mt-1.5 w-fit rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold sm:mt-2 sm:px-3 sm:py-1 sm:text-xs bg-white text-brand-deep shadow-sm`}>{chip ?? a.chip}</span>}
       </div>
     </div>
   );

@@ -35,7 +35,7 @@ Navbar CTA: "Book a Free Demo Class". Mobile: bottom nav (Home, Courses, Free De
 
 ## Status
 - Stage: showcase mode (courses not launched), demo-ready, not deployed
-- Done: all pages; 2026-12-18 showcase update: courses/results/teachers "Coming soon" (no fees, dates or filters), photo hero + 4-photo gallery, WhatsApp + direct Call buttons (01628781842), yellow removed, smaller mobile sections, call-back strip removed. Old pages backed up in `notes/archive/pre-coming-soon/`
+- Done: all pages; 2026-12-18 showcase update: courses/results/teachers "Coming soon" (no fees, dates or filters), photo hero + 4-photo gallery, WhatsApp + direct Call buttons (01628781842), yellow removed, smaller mobile sections, call-back strip removed. Old pages backed up in `notes/archive/pre-coming-soon/`. Phone layout compacted (phone-only classes; desktop unchanged) incl. compact phone footer
 - Pending: real email, course launch (fees/schedules), real teachers and results, photos, logo file, domain, backend (later)
 - Placeholders open: 16 (see `notes/missing.md`)
 
